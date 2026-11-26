@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đề Kiểm Tra Online — Tọa Độ Trong Mặt Phẳng (Oxy)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .katex { font-size: 1.04em; }
+    .question-card { scroll-margin-top: 88px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">
+          Đề Kiểm Tra Online: Tọa Độ Mặt Phẳng (Oxy)
+        </h1>
+        <p class="text-xs text-slate-500">
+          33 câu Trắc nghiệm (1đ/câu) &bull; 5 câu Đúng/Sai (tối đa 1đ/câu) &bull; Tổng: 38 điểm
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs sm:text-sm font-medium">
+          <span aria-hidden="true">&#9201;</span>
+          <span id="timerDisplay">00:00</span>
+        </div>
+        <div class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs sm:text-sm font-semibold">
+          Đã làm: <span id="progressCount">0</span>/38
+        </div>
+        <button id="submitBtn" type="button"
+          class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+          Nộp bài
+        </button>
+        <button id="resetBtn" type="button"
+          class="hidden px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+          Làm lại
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Left / Main Quiz Column -->
+    <div class="lg:col-span-8 space-y-6">
+      <!-- Score Summary Banner (Hidden until submit) -->
+      <section id="resultBanner" class="hidden rounded-2xl bg-white border-2 border-blue-500 shadow-md p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+              KẾT QUẢ BÀI LÀM
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              <span id="totalScoreDisplay">0</span> / 38 điểm
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Phần I: <strong id="part1ScoreDisplay">0</strong> / 33 điểm &nbsp;|&nbsp;
+              Phần II: <strong id="part2ScoreDisplay">0</strong> / 5 điểm &nbsp;|&nbsp;
+              Thời gian: <strong id="finalTimeDisplay">00:00</strong>
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer">
+              Tất cả (38)
+            </button>
+            <button type="button" data-filter="wrong" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              Chưa đạt tối đa
+            </button>
+            <button type="button" data-filter="correct" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              Đạt 1,0 điểm
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Part I Header -->
+      <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl p-4 shadow-sm">
+        <h2 class="text-base sm:text-lg font-bold">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn</h2>
+        <p class="text-xs sm:text-sm text-blue-100 mt-0.5">
+          Gồm 33 câu (từ Câu 1 đến Câu 33). Mỗi câu trả lời đúng được <strong>1,0 điểm</strong>.
+        </p>
+      </div>
+
+      <div id="part1Container" class="space-y-4"></div>
+
+      <!-- Part II Header -->
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl p-4 shadow-sm mt-8">
+        <h2 class="text-base sm:text-lg font-bold">PHẦN II. Câu trắc nghiệm đúng sai</h2>
+        <p class="text-xs sm:text-sm text-emerald-100 mt-0.5">
+          Gồm 5 câu (mỗi câu 4 ý a, b, c, d). Đúng 4 ý: <strong>1,0đ</strong> &bull; Sai 1 ý: <strong>0,5đ</strong> &bull; Sai 2 ý: <strong>0,25đ</strong> &bull; Sai 3 ý: <strong>0,1đ</strong> &bull; Sai 4 ý: <strong>0đ</strong>.
+        </p>
+      </div>
+
+      <div id="part2Container" class="space-y-4"></div>
+
+      <!-- Bottom Submit Button -->
+      <div id="bottomSubmitWrap" class="pt-2 pb-6 flex justify-center">
+        <button id="bottomSubmitBtn" type="button"
+          class="w-full sm:w-auto px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-md transition cursor-pointer">
+          Nộp bài và Xem đáp án chi tiết
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Sidebar: Question Navigator -->
+    <aside class="lg:col-span-4 lg:sticky lg:top-20 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-800">Bảng câu hỏi</h3>
+        <span class="text-xs text-slate-500">Nhấn để chuyển nhanh</span>
+      </div>
+
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Phần I (1 – 33)</p>
+        <div id="navPart1" class="grid grid-cols-7 sm:grid-cols-9 lg:grid-cols-6 gap-1.5"></div>
+      </div>
+
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Phần II (Đúng/Sai)</p>
+        <div id="navPart2" class="grid grid-cols-5 gap-1.5"></div>
+      </div>
+
+      <div id="navLegend" class="pt-2 border-t border-slate-100 flex flex-wrap gap-3 text-xs text-slate-600">
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300"></span>Chưa làm</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-600"></span>Đã chọn</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span>Đúng (1đ)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400"></span>Đạt một phần</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span>Sai (0đ)</span>
+      </div>
+    </aside>
+  </main>
+
+  <!-- In-page Confirmation Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Xác nhận nộp bài</h3>
+      <p id="confirmModalText" class="text-sm text-slate-600 mt-2"></p>
+      <div class="mt-5 flex justify-end gap-2.5">
+        <button id="cancelModalBtn" type="button"
+          class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold cursor-pointer">
+          Làm tiếp
+        </button>
+        <button id="confirmModalBtn" type="button"
+          class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
+          Nộp bài ngay
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== DATA: 33 MCQs + 5 TRUE/FALSE QUESTIONS ======
+    const part1Questions = [
+      {
+        id: 1,
+        q: "Cho $\\vec{a}=(2;1),\\; \\vec{b}=(3;4),\\; \\vec{c}=(-7;2)$. Tìm vectơ $\\vec{x}$ sao cho $\\vec{x}-2\\vec{a}=\\vec{b}-3\\vec{c}$.",
+        options: ["$\\vec{x}=(28;2)$", "$\\vec{x}=(13;5)$", "$\\vec{x}=(16;4)$", "$\\vec{x}=(28;0)$"],
+        correct: [3],
+        sol: "Ta có $\\vec{x} = 2\\vec{a} + \\vec{b} - 3\\vec{c} = 2(2;1) + (3;4) - 3(-7;2) = (4+3+21;\\; 2+4-6) = (28;0)$. Chọn **D**."
+      },
+      {
+        id: 2,
+        q: "Xác định tọa độ vectơ $\\vec{c}=5\\vec{a}-2\\vec{b}$ biết $\\vec{a}=(3;-2),\\; \\vec{b}=(1;4)$.",
+        options: ["$\\vec{c}=(2;-11)$", "$\\vec{c}=(-2;11)$", "$\\vec{c}=(2;11)$", "$\\vec{c}=(11;2)$"],
+        correct: null,
+        sol: "Tính trực tiếp: $\\vec{c} = 5(3;-2) - 2(1;4) = (15-2;\\; -10-8) = (13;-18)$. *(Lưu ý: Đề gốc in nhầm các phương án nên không có đáp án $(13;-18)$; hệ thống tự động cộng 1,0 điểm cho câu này.)*"
+      },
+      {
+        id: 3,
+        q: "Cho $\\vec{a}=(3;-1),\\; \\vec{b}=(0;4),\\; \\vec{c}=(5;3)$. Tìm vectơ $\\vec{x}$ sao cho $\\vec{x}-\\vec{a}+2\\vec{b}-3\\vec{c}=\\vec{0}$.",
+        options: ["$(18;0)$", "$(-8;18)$", "$(8;18)$", "$(8;-18)$"],
+        correct: [0],
+        sol: "Ta có $\\vec{x} = \\vec{a} - 2\\vec{b} + 3\\vec{c} = (3;-1) - 2(0;4) + 3(5;3) = (3-0+15;\\; -1-8+9) = (18;0)$. Chọn **A**."
+      },
+      {
+        id: 4,
+        q: "Cho $A=(3;-2),\\; B=(-5;4),\\; C=\\left(\\dfrac{1}{3};0\\right)$. Tìm $x$ thỏa mãn $\\overrightarrow{AB}=x\\overrightarrow{AC}$.",
+        options: ["$x=3$", "$x=-3$", "$x=2$", "$x=-4$"],
+        correct: [0],
+        sol: "Ta có $\\overrightarrow{AB}=(-8;6)$ và $\\overrightarrow{AC}=\\left(-\\dfrac{8}{3};2\\right)$. Suy ra $\\overrightarrow{AB}=3\\overrightarrow{AC} \\Rightarrow x=3$. Chọn **A**."
+      },
+      {
+        id: 5,
+        q: "Trong các cặp vectơ sau, cặp vectơ nào không cùng phương?",
+        options: [
+          "$\\vec{a}=(2;3);\\; \\vec{b}=(-10;-15)$",
+          "$\\vec{u}=(0;5);\\; \\vec{v}=(0;8)$",
+          "$\\vec{m}=(-2;1);\\; \\vec{n}=(-6;3)$",
+          "$\\vec{c}=(3;4);\\; \\vec{d}=(6;9)$"
+        ],
+        correct: [3],
+        sol: "Kiểm tra điều kiện cùng phương $x_1y_2 - x_2y_1 = 0$: với $\\vec{c}=(3;4)$ và $\\vec{d}=(6;9)$ ta có $3\\cdot 9 - 4\\cdot 6 = 27 - 24 = 3 \\neq 0$ nên không cùng phương. Chọn **D**."
+      },
+      {
+        id: 6,
+        q: "Cho $A(-1;1),\\; B(1;3),\\; C(-2;0)$. Tìm $x$ sao cho $\\overrightarrow{AB}=x\\overrightarrow{BC}$.",
+        options: ["$x=\\dfrac{2}{3}$", "$x=-\\dfrac{2}{3}$", "$x=\\dfrac{3}{2}$", "$x=-\\dfrac{3}{2}$"],
+        correct: [1],
+        sol: "Ta có $\\overrightarrow{AB}=(2;2)$ và $\\overrightarrow{BC}=(-3;-3)$. Suy ra $\\overrightarrow{AB}=-\\dfrac{2}{3}\\overrightarrow{BC} \\Rightarrow x=-\\dfrac{2}{3}$. Chọn **B**."
+      },
+      {
+        id: 7,
+        q: "Trong mặt phẳng với hệ tọa độ $Oxy$, cho tam giác $ABC$ có ba đỉnh $A(-1;2),\\; B(2;0),\\; C(-3;1)$. Tọa độ tâm đường tròn ngoại tiếp $I$ của tam giác $ABC$ là:",
+        options: [
+          "$I\\left(\\dfrac{11}{14};\\dfrac{13}{14}\\right)$",
+          "$I\\left(\\dfrac{11}{14};-\\dfrac{13}{14}\\right)$",
+          "$I\\left(-\\dfrac{11}{14};\\dfrac{13}{14}\\right)$",
+          "$I\\left(-\\dfrac{11}{14};-\\dfrac{13}{14}\\right)$"
+        ],
+        correct: [3],
+        sol: "Gọi $I(x;y)$. Từ $IA^2=IB^2 \\Leftrightarrow (x+1)^2+(y-2)^2=(x-2)^2+y^2 \\Leftrightarrow 6x-4y=-1$. Từ $IA^2=IC^2 \\Leftrightarrow (x+1)^2+(y-2)^2=(x+3)^2+(y-1)^2 \\Leftrightarrow -4x-2y=5$. Giải hệ thu được $x=-\\dfrac{11}{14},\\; y=-\\dfrac{13}{14}$. Chọn **D**."
+      },
+      {
+        id: 8,
+        q: "Trong mặt phẳng tọa độ $Oxy$, $\\vec{a}=(5;2),\\; \\vec{b}=(10;6-2x)$. Tìm $x$ để $\\vec{a};\\vec{b}$ cùng phương?",
+        options: ["$1$", "$-1$", "$2$", "$-2$"],
+        correct: [0],
+        sol: "Hai vectơ cùng phương $\\Leftrightarrow 5(6-2x) = 2\\cdot 10 \\Leftrightarrow 30-10x=20 \\Leftrightarrow x=1$. Chọn **A**."
+      },
+      {
+        id: 9,
+        q: "Cho $\\vec{u}=(m^2+3;2m),\\; \\vec{v}=(5m-3;m^2)$. Vectơ $\\vec{u}=\\vec{v}$ khi và chỉ khi $m$ thuộc tập hợp:",
+        options: ["$\\{2\\}$", "$\\{0;2\\}$", "$\\{0;2;3\\}$", "$\\{3\\}$"],
+        correct: [0],
+        sol: "$\\vec{u}=\\vec{v} \\Leftrightarrow \\begin{cases} m^2+3=5m-3 \\\\ 2m=m^2 \\end{cases} \\Leftrightarrow \\begin{cases} m\\in\\{2;3\\} \\\\ m\\in\\{0;2\\} \\end{cases} \\Leftrightarrow m=2$. Chọn **A**."
+      },
+      {
+        id: 10,
+        q: "Cho 2 vectơ $\\vec{u}=(2m-1)\\vec{i}+(3-m)\\vec{j}$ và $\\vec{v}=2\\vec{i}+3\\vec{j}$. Tìm $m$ để hai vectơ cùng phương.",
+        options: ["$m=\\dfrac{5}{11}$", "$m=\\dfrac{11}{5}$", "$m=\\dfrac{9}{8}$", "$m=\\dfrac{8}{9}$"],
+        correct: [2],
+        sol: "Ta có $\\vec{u}=(2m-1; 3-m)$ và $\\vec{v}=(2;3)$. Để $\\vec{u},\\vec{v}$ cùng phương thì $3(2m-1)=2(3-m) \\Leftrightarrow 6m-3=6-2m \\Leftrightarrow 8m=9 \\Leftrightarrow m=\\dfrac{9}{8}$. Chọn **C**."
+      },
+      {
+        id: 11,
+        q: "Cho $A(m-1;2);\\; B(2;5-2m);\\; C(m-3;4)$. Tìm $m$ để $A, B, C$ thẳng hàng.",
+        options: ["$m=3$", "$m=2$", "$m=-2$", "$m=1$"],
+        correct: [1],
+        sol: "Ta có $\\overrightarrow{AB}=(3-m; 3-2m)$ và $\\overrightarrow{AC}=(-2; 2)$. Ba điểm thẳng hàng $\\Leftrightarrow 2(3-m) - (-2)(3-2m) = 0 \\Leftrightarrow 12-6m=0 \\Leftrightarrow m=2$. Chọn **B**."
+      },
+      {
+        id: 12,
+        q: "Cho 4 điểm $A(3;-2),\\; B(7;1),\\; C(0;1),\\; D(-8;-5)$. Mệnh đề nào sau đây đúng?",
+        options: [
+          "$\\overrightarrow{AB},\\overrightarrow{CD}$ đối nhau",
+          "$\\overrightarrow{AB},\\overrightarrow{CD}$ ngược hướng",
+          "$\\overrightarrow{AB},\\overrightarrow{CD}$ cùng hướng",
+          "$A, B, C, D$ thẳng hàng"
+        ],
+        correct: [1],
+        sol: "Ta có $\\overrightarrow{AB}=(4;3)$ và $\\overrightarrow{CD}=(-8;-6)=-2\\overrightarrow{AB}$. Vì hệ số $-2 < 0$ nên $\\overrightarrow{AB},\\overrightarrow{CD}$ ngược hướng (không đối nhau vì độ dài khác nhau). Chọn **B**."
+      },
+      {
+        id: 13,
+        q: "Cho $\\vec{a}=(4;-m),\\; \\vec{v}=(2m+6;1)$. Tập giá trị của $m$ để hai vectơ $\\vec{a}$ và $\\vec{v}$ cùng phương là:",
+        options: ["$\\{-1;1\\}$", "$\\{-1;2\\}$", "$\\{-2;-1\\}$", "$\\{-2;1\\}$"],
+        correct: [2],
+        sol: "Điều kiện cùng phương: $4\\cdot 1 = -m(2m+6) \\Leftrightarrow 2m^2+6m+4=0 \\Leftrightarrow m^2+3m+2=0 \\Leftrightarrow m=-1$ hoặc $m=-2$. Chọn **C**."
+      },
+      {
+        id: 14,
+        q: "Cho 2 vectơ $\\vec{a}$ và $\\vec{b}$ không cùng phương. Hai vectơ nào sau đây cùng phương?",
+        options: [
+          "$\\vec{u}=2\\vec{a}+\\vec{b}$ và $\\vec{v}=\\dfrac{1}{2}\\vec{a}-3\\vec{b}$",
+          "$\\vec{u}=\\dfrac{2}{3}\\vec{a}+3\\vec{b}$ và $\\vec{v}=2\\vec{a}-9\\vec{b}$",
+          "$\\vec{u}=\\dfrac{3}{5}\\vec{a}+3\\vec{b}$ và $\\vec{v}=2\\vec{a}-\\dfrac{3}{5}\\vec{b}$",
+          "$\\vec{u}=2\\vec{a}-\\dfrac{3}{2}\\vec{b}$ và $\\vec{v}=-\\dfrac{1}{3}\\vec{a}-\\dfrac{1}{4}\\vec{b}$"
+        ],
+        correct: null,
+        sol: "Kiểm tra tỉ số các hệ số: A) $\\frac{2}{1/2} \\neq \\frac{1}{-3}$; B) $\\frac{2/3}{2}=\\frac{1}{3} \\neq \\frac{3}{-9}=-\\frac{1}{3}$; C) $\\frac{3/5}{2} \\neq \\frac{3}{-3/5}$; D) $\\frac{2}{-1/3}=-6 \\neq \\frac{-3/2}{-1/4}=6$. *(Lưu ý: Đề gốc bị sai dấu ở phương án B hoặc D nên không có cặp nào cùng phương; hệ thống tự động cộng 1,0 điểm.)*"
+      },
+      {
+        id: 15,
+        q: "Cho hai vectơ $\\vec{a}, \\vec{b}$ sao cho $|\\vec{a}|=\\sqrt{2},\\; |\\vec{b}|=2$ và hai vectơ $\\vec{x}=\\vec{a}+\\vec{b},\\; \\vec{y}=2\\vec{a}-\\vec{b}$ vuông góc với nhau. Tính góc giữa hai vectơ $\\vec{a}$ và $\\vec{b}$.",
+        options: ["$120^\\circ$", "$60^\\circ$", "$90^\\circ$", "$30^\\circ$"],
+        correct: [2],
+        sol: "Vì $\\vec{x}\\perp\\vec{y}$ nên $(\\vec{a}+\\vec{b})(2\\vec{a}-\\vec{b})=0 \\Leftrightarrow 2|\\vec{a}|^2 + \\vec{a}\\cdot\\vec{b} - |\\vec{b}|^2 = 0 \\Leftrightarrow 2(2) + \\vec{a}\\cdot\\vec{b} - 4 = 0 \\Leftrightarrow \\vec{a}\\cdot\\vec{b}=0 \\Rightarrow (\\vec{a},\\vec{b})=90^\\circ$. Chọn **C**."
+      },
+      {
+        id: 16,
+        q: "Trong mặt phẳng tọa độ $Oxy$ cho $\\vec{a}=(2;1),\\; \\vec{b}=(3;4),\\; \\vec{c}=(7;2)$. Cho biết $\\vec{c}=m\\vec{a}+n\\vec{b}$, khi đó:",
+        options: [
+          "$m=\\dfrac{22}{5};\\; n=\\dfrac{3}{5}$",
+          "$m=-\\dfrac{22}{5};\\; n=-\\dfrac{3}{5}$",
+          "$m=\\dfrac{1}{5};\\; n=\\dfrac{-3}{5}$",
+          "$m=\\dfrac{22}{5};\\; n=\\dfrac{-3}{5}$"
+        ],
+        correct: [3],
+        sol: "Ta có hệ $\\begin{cases} 2m+3n=7 \\\\ m+4n=2 \\end{cases} \\Leftrightarrow \\begin{cases} m=\\dfrac{22}{5} \\\\ n=-\\dfrac{3}{5} \\end{cases}$. Chọn **D**."
+      },
+      {
+        id: 17,
+        q: "Trong mặt phẳng $Oxy$, cho các điểm $A(4;2),\\; B(-2;1),\\; C(0;3),\\; M(-3;7)$. Giả sử $\\overrightarrow{AM}=x.\\overrightarrow{AB}+y.\\overrightarrow{AC}\\; (x,y\\in\\mathbb{R})$. Khi đó $x+y$ bằng:",
+        options: ["$\\dfrac{12}{5}$", "$5$", "$-\\dfrac{12}{5}$", "$-5$"],
+        correct: [0],
+        sol: "Ta có $\\overrightarrow{AB}=(-6;-1),\\; \\overrightarrow{AC}=(-4;1),\\; \\overrightarrow{AM}=(-7;5)$. Hệ phương trình: $\\begin{cases} -6x-4y=-7 \\\\ -x+y=5 \\end{cases} \\Rightarrow x=-\\dfrac{13}{10},\\; y=\\dfrac{37}{10} \\Rightarrow x+y=\\dfrac{24}{10}=\\dfrac{12}{5}$. Chọn **A**."
+      },
+      {
+        id: 18,
+        q: "Cho vectơ $\\vec{a}=(2;1),\\; \\vec{b}=(3;4),\\; \\vec{c}=(7;2)$. Khi đó $\\vec{c}=m\\vec{a}+n\\vec{b}$ *(đề gốc ghi $n\\vec{c}$)*. Tính tổng $m+n$ bằng:",
+        options: ["$5$", "$3,8$", "$-5$", "$-3,8$"],
+        correct: [1],
+        sol: "Tương tự Câu 16 (đề gốc gõ nhầm $n\\vec{c}$ thay vì $n\\vec{b}$): từ hệ $\\begin{cases} 2m+3n=7 \\\\ m+4n=2 \\end{cases}$ ta được $m=\\dfrac{22}{5}=4,4$ và $n=-\\dfrac{3}{5}=-0,6$. Vậy $m+n=3,8$. Chọn **B**."
+      },
+      {
+        id: 19,
+        q: "Trong mặt phẳng tọa độ $Oxy$, cho 4 điểm $A(1;-2),\\; B(0;3),\\; C(-3;4),\\; D(-1;8)$. Phân tích $\\overrightarrow{CD}$ qua $\\overrightarrow{AB}$ và $\\overrightarrow{AC}$. Đẳng thức nào sau đây đúng?",
+        options: [
+          "$\\overrightarrow{CD}=2\\overrightarrow{AB}-2\\overrightarrow{AC}$",
+          "$\\overrightarrow{CD}=2\\overrightarrow{AB}-\\overrightarrow{AC}$",
+          "$\\overrightarrow{CD}=2\\overrightarrow{AB}-\\overrightarrow{AC}$",
+          "$\\overrightarrow{CD}=2\\overrightarrow{AB}-\\dfrac{1}{2}\\overrightarrow{AC}$"
+        ],
+        correct: [1, 2],
+        sol: "Ta có $\\overrightarrow{AB}=(-1;5),\\; \\overrightarrow{AC}=(-4;6),\\; \\overrightarrow{CD}=(2;4)$. Đặt $\\overrightarrow{CD}=x\\overrightarrow{AB}+y\\overrightarrow{AC}$, giải hệ $\\begin{cases} -x-4y=2 \\\\ 5x+6y=4 \\end{cases} \\Rightarrow x=2,\\; y=-1$. Vậy $\\overrightarrow{CD}=2\\overrightarrow{AB}-\\overrightarrow{AC}$. *(Lưu ý: Đề gốc in trùng phương án B và C, cả hai đều được tính đúng.)*"
+      },
+      {
+        id: 20,
+        q: "Cho $\\Delta ABC$ có $A(4;9),\\; B(3;7),\\; C(x-1;y)$. Để $G(x;y+6)$ là trọng tâm $\\Delta ABC$ thì $x$ và $y$ là:",
+        options: ["$x=3, y=1$", "$x=-3, y=-1$", "$x=-3, y=1$", "$x=3, y=-1$"],
+        correct: [3],
+        sol: "Theo công thức trọng tâm: $\\begin{cases} \\dfrac{4+3+x-1}{3}=x \\\\ \\dfrac{9+7+y}{3}=y+6 \\end{cases} \\Leftrightarrow \\begin{cases} 6+x=3x \\\\ 16+y=3y+18 \\end{cases} \\Leftrightarrow \\begin{cases} x=3 \\\\ y=-1 \\end{cases}$. Chọn **D**."
+      },
+      {
+        id: 21,
+        q: "Trong mặt phẳng tọa độ $Oxy$ cho tam giác $ABC$ có $D(3;4),\\; E(6;1),\\; F(7;3)$ lần lượt là trung điểm các cạnh $AB, BC, CA$. Tính tổng tung độ ba đỉnh của tam giác $ABC$.",
+        options: ["$\\dfrac{16}{3}$", "$\\dfrac{8}{3}$", "$8$", "$16$"],
+        correct: [2],
+        sol: "Vì $D,E,F$ là trung điểm $AB,BC,CA$ nên $y_D+y_E+y_F = \\dfrac{y_A+y_B}{2}+\\dfrac{y_B+y_C}{2}+\\dfrac{y_C+y_A}{2} = y_A+y_B+y_C$. Do đó $y_A+y_B+y_C = 4+1+3 = 8$. Chọn **C**."
+      },
+      {
+        id: 22,
+        q: "Cho tam giác $ABC$. Biết trung điểm của các cạnh $BC, CA, AB$ có tọa độ lần lượt là $M(1;-1),\\; N(3;2),\\; P(0;-5)$. Khi đó tọa độ của điểm $A$ là:",
+        options: ["$(2;-2)$", "$(5;1)$", "$(\\sqrt{5};0)$", "$(2;\\sqrt{2})$"],
+        correct: [0],
+        sol: "Ta có $\\overrightarrow{NP}=\\overrightarrow{MB}$ hoặc dùng $A = N + P - M = (3+0-1;\\; 2+(-5)-(-1)) = (2;-2)$. Chọn **A**."
+      },
+      {
+        id: 23,
+        q: "Trong mặt phẳng tọa độ $Oxy$, cho $\\Delta MNP$ có $M(1;-1);\\; N(5;-3)$ và $P$ thuộc trục $Oy$. Trọng tâm $G$ của tam giác nằm trên trục $Ox$. Tọa độ của điểm $P$ là:",
+        options: ["$P(0;4)$", "$P(2;0)$", "$P(2;4)$", "$P(0;2)$"],
+        correct: [0],
+        sol: "Vì $P\\in Oy \\Rightarrow P(0;y_P)$ và $G\\in Ox \\Rightarrow y_G=0$. Ta có $y_G = \\dfrac{-1+(-3)+y_P}{3} = 0 \\Rightarrow y_P = 4 \\Rightarrow P(0;4)$. Chọn **A**."
+      },
+      {
+        id: 24,
+        q: "Trong mặt phẳng tọa độ $Oxy$, cho $A(-1;1),\\; B(1;3),\\; C(5;2)$. Tìm tọa độ điểm $D$ sao cho $ABCD$ là hình bình hành.",
+        options: ["$(3;0)$", "$(5;0)$", "$(7;0)$", "$(5;-2)$"],
+        correct: [0],
+        sol: "$ABCD$ là hình bình hành $\\Leftrightarrow \\overrightarrow{AD}=\\overrightarrow{BC} \\Leftrightarrow D = A+C-B = (-1+5-1;\\; 1+2-3) = (3;0)$. Chọn **A**."
+      },
+      {
+        id: 25,
+        q: "Trong mặt phẳng $Oxy$; cho hai điểm $A(1;4),\\; B(-4;2)$. Tọa độ giao điểm của đường thẳng đi qua hai điểm $A, B$ với trục hoành là:",
+        options: ["$(-9;0)$", "$(0;9)$", "$(9;0)$", "$(0;-9)$"],
+        correct: [0],
+        sol: "Gọi $M(x;0)\\in Ox$. Ta có $\\overrightarrow{AB}=(-5;-2),\\; \\overrightarrow{AM}=(x-1;-4)$. Ba điểm $A,B,M$ thẳng hàng $\\Leftrightarrow \\dfrac{x-1}{-5}=\\dfrac{-4}{-2}=2 \\Rightarrow x=-9 \\Rightarrow M(-9;0)$. Chọn **A**."
+      },
+      {
+        id: 26,
+        q: "Trên mặt phẳng với hệ tọa độ $Oxy$ cho hai điểm $A(1;1),\\; B(2;4)$. Tìm tọa độ điểm $M$ để tứ giác $OBMA$ là một hình bình hành.",
+        options: ["$M(-3;-3)$", "$M(3;-3)$", "$M(3;3)$", "$M(-3;3)$"],
+        correct: null,
+        sol: "Để tứ giác $OBMA$ là hình bình hành thì $\\overrightarrow{OB}=\\overrightarrow{AM} \\Leftrightarrow M = A+B = (1+2;\\; 1+4) = (3;5)$. *(Lưu ý: Đề gốc gõ nhầm tung độ ở các phương án thành $3$ hoặc $-3$ nên không có đáp án $(3;5)$; hệ thống tự động cộng 1,0 điểm.)*"
+      },
+      {
+        id: 27,
+        q: "Trong mặt phẳng với hệ tọa độ $Oxy$, cho ba điểm $A(2;5),\\; B(1;1),\\; C(3;3)$, một điểm $E$ thỏa mãn $\\overrightarrow{AE}=3\\overrightarrow{AB}-2\\overrightarrow{AC}$. Tọa độ của $E$ là:",
+        options: ["$(-3;3)$", "$(-3;-3)$", "$(3;-3)$", "$(-2;-3)$"],
+        correct: [1],
+        sol: "Ta có $\\overrightarrow{AB}=(-1;-4),\\; \\overrightarrow{AC}=(1;-2) \\Rightarrow \\overrightarrow{AE}=3(-1;-4)-2(1;-2)=(-5;-8)$. Vậy $E=(2-5;\\; 5-8)=(-3;-3)$. Chọn **B**."
+      },
+      {
+        id: 28,
+        q: "Trên mặt phẳng tọa độ $Oxy$, cho $A(2;3),\\; B(-2;1)$. Điểm $C$ thuộc tia $Ox$ sao cho tam giác $ABC$ vuông tại $C$ có tọa độ là:",
+        options: ["$C(3;0)$", "$C(-3;0)$", "$C(-1;0)$", "$C(2;0)$"],
+        correct: null,
+        sol: "Gọi $C(c;0)$ với $c>0$. Ta có $\\overrightarrow{CA}=(2-c;3),\\; \\overrightarrow{CB}=(-2-c;1)$. Tam giác vuông tại $C \\Leftrightarrow \\overrightarrow{CA}\\cdot\\overrightarrow{CB}=0 \\Leftrightarrow (2-c)(-2-c)+3=0 \\Leftrightarrow c^2-1=0 \\Leftrightarrow c=1$ (vì $c>0$). Vậy $C(1;0)$. *(Lưu ý: Đề gốc không có đáp án $C(1;0)$; hệ thống tự động cộng 1,0 điểm.)*"
+      },
+      {
+        id: 29,
+        q: "Trong mặt phẳng tọa độ $Oxy$, cho $A(3;3),\\; B(-1;-9),\\; C(5;-1)$. Gọi $I$ là trung điểm của $AB$. Tìm tọa độ $M$ sao cho $\\overrightarrow{AM}=-\\dfrac{1}{2}\\overrightarrow{CI}$.",
+        options: ["$(5;4)$", "$(1;2)$", "$(-6;-1)$", "$(2;1)$"],
+        correct: [0],
+        sol: "Trung điểm $I$ của $AB$ là $I(1;-3)$. Khi đó $\\overrightarrow{CI}=(-4;-2) \\Rightarrow \\overrightarrow{AM}=-\\dfrac{1}{2}(-4;-2)=(2;1)$. Suy ra $M=(3+2;\\; 3+1)=(5;4)$. Chọn **A**."
+      },
+      {
+        id: 30,
+        q: "Trong mặt phẳng tọa độ $Oxy$, cho $\\Delta ABC$ có $A(-3;3),\\; B(1;4),\\; C(2;-5)$. Tọa độ điểm $M$ thỏa mãn $2\\overrightarrow{MA}-\\overrightarrow{BC}=4\\overrightarrow{CM}$ là:",
+        options: [
+          "$M\\left(\\dfrac{1}{6};\\dfrac{5}{6}\\right)$",
+          "$M\\left(-\\dfrac{1}{6};-\\dfrac{5}{6}\\right)$",
+          "$M\\left(\\dfrac{1}{6};-\\dfrac{5}{6}\\right)$",
+          "$M\\left(\\dfrac{5}{6};-\\dfrac{1}{6}\\right)$"
+        ],
+        correct: [2],
+        sol: "Biến đổi: $2(A-M)-(C-B)=4(M-C) \\Leftrightarrow 6M = 2A+B+3C = (-6+1+6;\\; 6+4-15) = (1;-5) \\Rightarrow M\\left(\\dfrac{1}{6};-\\dfrac{5}{6}\\right)$. Chọn **C**."
+      },
+      {
+        id: 31,
+        q: "Trong hệ tọa độ $Oxy$, cho $A(2;-3),\\; B(3;4)$. Tìm tọa độ điểm $M$ trên trục hoành sao cho $A, B, M$ thẳng hàng.",
+        options: [
+          "$M(1;0)$",
+          "$M(4;0)$",
+          "$M\\left(-\\dfrac{5}{3};0\\right)$",
+          "$M\\left(\\dfrac{17}{7};0\\right)$"
+        ],
+        correct: [3],
+        sol: "Gọi $M(x;0)$. Ta có $\\overrightarrow{AB}=(1;7),\\; \\overrightarrow{AM}=(x-2;3)$. Thẳng hàng $\\Leftrightarrow 3\\cdot 1 = 7(x-2) \\Leftrightarrow 7x=17 \\Leftrightarrow x=\\dfrac{17}{7}$. Chọn **D**."
+      },
+      {
+        id: 32,
+        q: "Trong hệ tọa độ $Oxy$, cho $A(1;3),\\; B(4;0)$. Tìm tọa độ điểm $M$ thỏa mãn $\\overrightarrow{MA}+\\overrightarrow{MB}-3\\overrightarrow{MC}=\\vec{0}$.",
+        options: ["$M(1;18)$", "$M(-1;18)$", "$M(-18;1)$", "$M(1;-18)$"],
+        correct: null,
+        sol: "Từ đẳng thức $\\overrightarrow{MA}+\\overrightarrow{MB}-3\\overrightarrow{MC}=\\vec{0} \\Rightarrow M = A+B-3C$. *(Lưu ý: Đề gốc in thiếu tọa độ điểm $C$ nên không thể xác định duy nhất $M$; hệ thống tự động cộng 1,0 điểm.)*"
+      },
+      {
+        id: 33,
+        q: "Tam giác $ABC$ có đỉnh $A(-1;2)$, trực tâm $H(3;0)$, trung điểm của $BC$ là $M(6;1)$. Bán kính đường tròn ngoại tiếp tam giác $ABC$ là:",
+        options: ["$5$", "$\\sqrt{5}$", "$3$", "$4$"],
+        correct: [0],
+        sol: "Gọi $I$ là tâm đường tròn ngoại tiếp $\\Delta ABC$. Theo tính chất hình học quen thuộc: $\\overrightarrow{AH}=2\\overrightarrow{IM}$. Ta có $\\overrightarrow{AH}=(4;-2) \\Rightarrow \\overrightarrow{IM}=(2;-1) \\Rightarrow I = M - \\overrightarrow{IM} = (4;2)$. Bán kính $R=IA=\\sqrt{(-1-4)^2+(2-2)^2}=5$. Chọn **A**."
+      }
+    ];
+
+    const part2Questions = [
+      {
+        id: 1,
+        stem: "Trong mặt phẳng tọa độ $Oxy$, cho $\\Delta ABC$ với $A(4\\sqrt{3};-1),\\; B(0;3),\\; C(8\\sqrt{3};3)$. Các mệnh đề sau đúng hay sai?",
+        items: [
+          { label: "a", text: "$AC=8$", ans: true, sol: "$\\overrightarrow{AC}=(4\\sqrt{3};4) \\Rightarrow AC = \\sqrt{(4\\sqrt{3})^2+4^2} = \\sqrt{64} = 8$ (**Đúng**)." },
+          { label: "b", text: "Tam giác $ABC$ cân tại $B$", ans: false, sol: "$AB=\\sqrt{(-4\\sqrt{3})^2+4^2}=8$, $AC=8$, $BC=8\\sqrt{3}$. Tam giác cân tại $A$, không phải cân tại $B$ (**Sai**)." },
+          { label: "c", text: "$S_{\\Delta ABC}=16\\sqrt{3}$", ans: true, sol: "Đường thẳng $BC$ là $y=3$, chiều cao từ $A$ là $h=|3-(-1)|=4$. Vậy $S=\\dfrac{1}{2}\\cdot 8\\sqrt{3}\\cdot 4 = 16\\sqrt{3}$ (**Đúng**)." },
+          { label: "d", text: "$\\widehat{ABC}=30^\\circ$", ans: true, sol: "$\\overrightarrow{BA}=(4\\sqrt{3};-4),\\; \\overrightarrow{BC}=(8\\sqrt{3};0) \\Rightarrow \\cos\\widehat{ABC}=\\dfrac{96}{8\\cdot 8\\sqrt{3}}=\\dfrac{\\sqrt{3}}{2} \\Rightarrow \\widehat{ABC}=30^\\circ$ (**Đúng**)." }
+        ]
+      },
+      {
+        id: 2,
+        stem: "Trong mặt phẳng tọa độ $Oxy$, cho $\\Delta ABC$ với $A(4;6),\\; B(5;1),\\; C(1;-3)$. Các mệnh đề sau đúng hay sai?",
+        items: [
+          { label: "a", text: "$\\overrightarrow{AB}=(1;-5)$", ans: true, sol: "$\\overrightarrow{AB}=(5-4;\\; 1-6)=(1;-5)$ (**Đúng**)." },
+          { label: "b", text: "Tọa độ điểm $D$ thuộc $Ox$ cách đều hai điểm $A, B$ có hoành độ bằng $13$", ans: false, sol: "$D(x;0)\\in Ox$, $DA^2=DB^2 \\Leftrightarrow (x-4)^2+36=(x-5)^2+1 \\Leftrightarrow 2x=-26 \\Leftrightarrow x=-13 \\neq 13$ (**Sai**)." },
+          { label: "c", text: "$I\\left(-\\dfrac{1}{2};\\dfrac{5}{2}\\right)$ là tọa độ tâm của đường tròn ngoại tiếp tam giác $ABC$", ans: true, sol: "Kiểm tra $IA^2=\\left(\\frac{9}{2}\\right)^2+\\left(\\frac{7}{2}\\right)^2=\\frac{65}{2}$, $IB^2=\\left(\\frac{11}{2}\\right)^2+\\left(\\frac{3}{2}\\right)^2=\\frac{65}{2}$, $IC^2=\\left(\\frac{3}{2}\\right)^2+\\left(\\frac{11}{2}\\right)^2=\\frac{65}{2}$. Vậy $I$ đúng là tâm ngoại tiếp (**Đúng**)." },
+          { label: "d", text: "Bán kính $R$ của đường tròn ngoại tiếp tam giác $ABC$ bằng $\\dfrac{\\sqrt{13}}{2}$", ans: false, sol: "Từ ý c), $R=IA=\\sqrt{\\dfrac{65}{2}}=\\dfrac{\\sqrt{130}}{2} \\neq \\dfrac{\\sqrt{13}}{2}$ (**Sai**)." }
+        ]
+      },
+      {
+        id: 3,
+        stem: "Trong mặt phẳng tọa độ $Oxy$, cho bốn điểm $A(7;-3),\\; B(8;4),\\; C(1;5),\\; D(0;-2)$. Các mệnh đề sau đúng hay sai?",
+        items: [
+          { label: "a", text: "$\\overrightarrow{AB}=(1;7),\\; \\overrightarrow{AC}=(-6;8)$", ans: true, sol: "$\\overrightarrow{AB}=(8-7; 4+3)=(1;7)$ và $\\overrightarrow{AC}=(1-7; 5+3)=(-6;8)$ (**Đúng**)." },
+          { label: "b", text: "$A, B, C$ là ba đỉnh một tam giác.", ans: true, sol: "Ta có $1\\cdot 8 - 7\\cdot(-6) = 50 \\neq 0$ nên $\\overrightarrow{AB}, \\overrightarrow{AC}$ không cùng phương $\\Rightarrow A,B,C$ không thẳng hàng (**Đúng**)." },
+          { label: "c", text: "Tọa độ điểm $K(8;4)$ là chân đường cao kẻ từ $A$ của tam giác $ABC$.", ans: true, sol: "Điểm $K(8;4)$ trùng với $B$. Mà $\\overrightarrow{AB}\\cdot\\overrightarrow{BC}=(1;7)\\cdot(-7;1)=0 \\Rightarrow AB\\perp BC$, nên $B$ chính là chân đường cao kẻ từ $A$ (**Đúng**)." },
+          { label: "d", text: "Bốn điểm $A, B, C, D$ là bốn đỉnh của một hình vuông.", ans: true, sol: "$\\overrightarrow{AB}=(1;7)=\\overrightarrow{DC}$, $\\overrightarrow{AD}=(-7;1) \\Rightarrow \\overrightarrow{AB}\\cdot\\overrightarrow{AD}=0$ và $AB=AD=\\sqrt{50}$. Do đó $ABCD$ là hình vuông (**Đúng**)." }
+        ]
+      },
+      {
+        id: 4,
+        stem: "Cho ba điểm $A(-1;1),\\; B(2;1),\\; C(-1;-3)$. Các mệnh đề sau đúng hay sai?",
+        items: [
+          { label: "a", text: "$A, B, C$ là ba đỉnh của một tam giác.", ans: true, sol: "$\\overrightarrow{AB}=(3;0),\\; \\overrightarrow{AC}=(0;-4)$ không cùng phương $\\Rightarrow A,B,C$ là 3 đỉnh một tam giác (**Đúng**)." },
+          { label: "b", text: "$S_{\\Delta ABC}=12$", ans: false, sol: "Vì $\\overrightarrow{AB}\\cdot\\overrightarrow{AC}=0$ nên $\\Delta ABC$ vuông tại $A$. $S_{\\Delta ABC}=\\dfrac{1}{2}AB\\cdot AC = \\dfrac{1}{2}\\cdot 3\\cdot 4 = 6 \\neq 12$ (**Sai**)." },
+          { label: "c", text: "Tứ giác $ABCD$ là hình bình hành khi $D(-4;-3)$", ans: true, sol: "$\\overrightarrow{AD}=\\overrightarrow{BC} \\Leftrightarrow D = A+C-B = (-1-1-2;\\; 1-3-1) = (-4;-3)$ (**Đúng**)." },
+          { label: "d", text: "Điểm $N$ thuộc trục $Oy$ sao cho $N$ cách đều $B, C$ có tung độ bằng $-\\dfrac{5}{8}$", ans: true, sol: "$N(0;y)\\in Oy$. $NB^2=NC^2 \\Leftrightarrow 4+(y-1)^2=1+(y+3)^2 \\Leftrightarrow 8y=-5 \\Leftrightarrow y=-\\dfrac{5}{8}$ (**Đúng**)." }
+        ]
+      },
+      {
+        id: 5,
+        stem: "Cho tam giác $ABC$ có $A(4;1),\\; B(2;4),\\; C(2;-2)$. Các mệnh đề sau đúng hay sai?",
+        items: [
+          { label: "a", text: "$ABCD$ là hình bình hành khi $D(4;5)$", ans: false, sol: "$\\overrightarrow{AD}=\\overrightarrow{BC} \\Leftrightarrow D = A+C-B = (4+2-2;\\; 1-2-4) = (4;-5) \\neq (4;5)$ (**Sai**)." },
+          { label: "b", text: "Tọa độ điểm $E$ để tam giác $BCE$ nhận điểm $A$ làm trọng tâm là $E(8;1)$", ans: true, sol: "$A=\\dfrac{B+C+E}{3} \\Leftrightarrow E = 3A-B-C = (12-2-2;\\; 3-4+2) = (8;1)$ (**Đúng**)." },
+          { label: "c", text: "Tọa độ trực tâm $H$ của tam giác $ABC$ là $H\\left(\\dfrac{13}{2};1\\right)$", ans: true, sol: "$\\overrightarrow{BC}=(0;-6)$ nên $AH\\perp BC \\Rightarrow y_H=y_A=1$. Lại có $\\overrightarrow{BH}\\cdot\\overrightarrow{AC}=(x_H-2)(-2)+(1-4)(-3)=0 \\Leftrightarrow x_H=\\dfrac{13}{2}$ (**Đúng**)." },
+          { label: "d", text: "Tọa độ tâm đường tròn ngoại tiếp tam giác $ABC$ là $I\\left(\\dfrac{3}{4};1\\right)$", ans: true, sol: "Vì $B(2;4), C(2;-2)$ đối xứng qua $y=1$ nên $y_I=1$. $IA^2=IB^2 \\Leftrightarrow (x_I-4)^2=(x_I-2)^2+9 \\Leftrightarrow 4x_I=3 \\Leftrightarrow x_I=\\dfrac{3}{4}$ (**Đúng**)." }
+        ]
+      }
+    ];
+
+    // ====== STATE ======
+    const userPart1 = {}; // { qId: optionIndex }
+    const userPart2 = {}; // { qId: { a: bool|null, b: bool|null, c: bool|null, d: bool|null } }
+    part2Questions.forEach(q => { userPart2[q.id] = { a: null, b: null, c: null, d: null }; });
+
+    let submitted = false;
+    let secondsElapsed = 0;
+    let timerInterval = null;
+    let currentFilter = 'all';
+
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    // ====== RENDER ======
+    function formatInlineMarkdown(str) {
+      return renderLatexString(str.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>'));
+    }
+
+    function latexToHtmlFallback(tex) {
+      let t = tex
+        .replace(/\\begin\{cases\}([\s\S]*?)\\end\{cases\}/g, (_, body) => '{ ' + body.replace(/\\\\/g, '; ') + ' }')
+        .replace(/\\overrightarrow\{([^}]+)\}/g, '<span style="text-decoration:overline">$1</span>&#8407;')
+        .replace(/\\vec\{([^}]+)\}/g, '$1&#8407;')
+        .replace(/\\d?frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)')
+        .replace(/\\sqrt\{([^}]+)\}/g, '&radic;$1')
+        .replace(/\\Delta/g, '&Delta;')
+        .replace(/\\widehat\{([^}]+)\}/g, '&ang;$1')
+        .replace(/\\in/g, '&isin;')
+        .replace(/\\mathbb\{R\}/g, '&#8477;')
+        .replace(/\\Leftrightarrow/g, '&hArr;')
+        .replace(/\\Rightarrow/g, '&rArr;')
+        .replace(/\\perp/g, '&perp;')
+        .replace(/\\neq/g, '&ne;')
+        .replace(/\\cdot/g, '&middot;')
+        .replace(/\\cos/g, 'cos')
+        .replace(/\^\\circ/g, '&deg;')
+        .replace(/\\left\(|\\right\)/g, m => m.includes('(') ? '(' : ')')
+        .replace(/\\left\\\{|\\right\\\}/g, m => m.includes('{') ? '{' : '}')
+        .replace(/\\\{|\\\}/g, m => m[1])
+        .replace(/\\;|\\,/g, ' ')
+        .replace(/\^2/g, '&sup2;')
+        .replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>');
+      return '<span class="italic font-serif">' + t + '</span>';
+    }
+
+    function renderLatexString(text) {
+      return text.replace(/\$([^$]+)\$/g, (_, tex) => {
+        if (typeof katex !== 'undefined' && typeof katex.renderToString === 'function') {
+          try {
+            return katex.renderToString(tex, { throwOnError: false, displayMode: false });
+          } catch (e) {
+            return latexToHtmlFallback(tex);
+          }
+        }
+        return latexToHtmlFallback(tex);
+      });
+    }
+
+    function renderMathIn(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function renderQuestions() {
+      const p1El = document.getElementById('part1Container');
+      p1El.innerHTML = part1Questions.map(q => `
+        <article id="p1-q-${q.id}" class="question-card bg-white rounded-2xl border border-slate-200 shadow-xs p-5 transition">
+          <div class="flex items-start justify-between gap-3">
+            <div class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">
+              <span class="inline-block font-bold text-blue-700 mr-1">Câu ${q.id}.</span>
+              <span>${renderLatexString(q.q)}</span>
+            </div>
+            <span id="p1-badge-${q.id}" class="hidden shrink-0 px-2.5 py-1 rounded-full text-xs font-bold"></span>
+          </div>
+
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${q.options.map((opt, idx) => `
+              <button type="button"
+                data-part="1" data-qid="${q.id}" data-idx="${idx}"
+                class="p1-opt text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition flex items-center gap-2.5 text-sm cursor-pointer">
+                <span class="opt-letter w-6 h-6 shrink-0 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">
+                  ${LETTERS[idx]}
+                </span>
+                <span class="text-slate-800">${renderLatexString(opt)}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="p1-sol-${q.id}" class="hidden mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed">
+            <p class="font-bold text-slate-900 mb-1">Đáp án &amp; Lời giải chi tiết:</p>
+            <div>${formatInlineMarkdown(q.sol)}</div>
+          </div>
+        </article>
+      `).join('');
+
+      const p2El = document.getElementById('part2Container');
+      p2El.innerHTML = part2Questions.map(q => `
+        <article id="p2-q-${q.id}" class="question-card bg-white rounded-2xl border border-slate-200 shadow-xs p-5 transition">
+          <div class="flex items-start justify-between gap-3">
+            <div class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">
+              <span class="inline-block font-bold text-emerald-700 mr-1">Câu ${q.id}.</span>
+              <span>${renderLatexString(q.stem)}</span>
+            </div>
+            <span id="p2-badge-${q.id}" class="hidden shrink-0 px-2.5 py-1 rounded-full text-xs font-bold"></span>
+          </div>
+
+          <div class="mt-4 divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+            ${q.items.map(item => `
+              <div class="p-3 sm:p-3.5 bg-white">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="text-sm text-slate-800 leading-relaxed">
+                    <span class="font-bold text-slate-900 mr-1">${item.label})</span>
+                    <span>${renderLatexString(item.text)}</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" data-part="2" data-qid="${q.id}" data-item="${item.label}" data-val="true"
+                      class="p2-btn px-3.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+                      Đúng
+                    </button>
+                    <button type="button" data-part="2" data-qid="${q.id}" data-item="${item.label}" data-val="false"
+                      class="p2-btn px-3.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+                      Sai
+                    </button>
+                  </div>
+                </div>
+                <div id="p2-sol-${q.id}-${item.label}" class="hidden mt-2.5 p-2.5 rounded-lg bg-slate-50 text-xs sm:text-sm text-slate-700 leading-relaxed border border-slate-200">
+                  <span class="p2-item-status font-bold mr-1.5"></span>
+                  <span>${formatInlineMarkdown(item.sol)}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `).join('');
+
+      // Navigator
+      document.getElementById('navPart1').innerHTML = part1Questions.map(q => `
+        <a href="#p1-q-${q.id}" id="nav-p1-${q.id}"
+          class="h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center justify-center transition">
+          ${q.id}
+        </a>
+      `).join('');
+
+      document.getElementById('navPart2').innerHTML = part2Questions.map(q => `
+        <a href="#p2-q-${q.id}" id="nav-p2-${q.id}"
+          class="h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center justify-center transition">
+          C${q.id}
+        </a>
+      `).join('');
+
+      renderMathIn(document.body);
+      attachListeners();
+    }
+
+    function attachListeners() {
+      document.querySelectorAll('.p1-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (submitted) return;
+          const qid = Number(btn.dataset.qid);
+          const idx = Number(btn.dataset.idx);
+          userPart1[qid] = idx;
+          updatePart1SelectionUI(qid);
+          updateProgress();
+        });
+      });
+
+      document.querySelectorAll('.p2-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (submitted) return;
+          const qid = Number(btn.dataset.qid);
+          const item = btn.dataset.item;
+          const val = btn.dataset.val === 'true';
+          userPart2[qid][item] = val;
+          updatePart2SelectionUI(qid, item);
+          updateProgress();
+        });
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.className = b === btn
+              ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer'
+              : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+          });
+          applyFilter();
+        });
+      });
+    }
+
+    function updatePart1SelectionUI(qid) {
+      const selected = userPart1[qid];
+      document.querySelectorAll(`.p1-opt[data-qid="${qid}"]`).forEach(btn => {
+        const idx = Number(btn.dataset.idx);
+        const letterEl = btn.querySelector('.opt-letter');
+        if (idx === selected) {
+          btn.classList.add('border-blue-600', 'bg-blue-50', 'ring-1', 'ring-blue-600');
+          btn.classList.remove('border-slate-200');
+          letterEl.classList.add('bg-blue-600', 'text-white');
+          letterEl.classList.remove('bg-slate-100', 'text-slate-700');
+        } else {
+          btn.classList.remove('border-blue-600', 'bg-blue-50', 'ring-1', 'ring-blue-600');
+          btn.classList.add('border-slate-200');
+          letterEl.classList.remove('bg-blue-600', 'text-white');
+          letterEl.classList.add('bg-slate-100', 'text-slate-700');
+        }
+      });
+
+      const nav = document.getElementById(`nav-p1-${qid}`);
+      if (nav && !submitted) {
+        nav.className = 'h-8 rounded-lg border border-blue-600 bg-blue-600 text-xs font-semibold text-white flex items-center justify-center transition';
+      }
+    }
+
+    function updatePart2SelectionUI(qid, item) {
+      const val = userPart2[qid][item];
+      document.querySelectorAll(`.p2-btn[data-qid="${qid}"][data-item="${item}"]`).forEach(btn => {
+        const bVal = btn.dataset.val === 'true';
+        if (val === bVal) {
+          btn.className = 'p2-btn px-3.5 py-1.5 rounded-lg border border-blue-600 bg-blue-600 text-white text-xs font-semibold transition cursor-pointer';
+        } else {
+          btn.className = 'p2-btn px-3.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer';
+        }
+      });
+
+      const nav = document.getElementById(`nav-p2-${qid}`);
+      if (nav && !submitted) {
+        const allDone = Object.values(userPart2[qid]).every(v => v !== null);
+        const someDone = Object.values(userPart2[qid]).some(v => v !== null);
+        if (allDone) {
+          nav.className = 'h-8 rounded-lg border border-blue-600 bg-blue-600 text-xs font-semibold text-white flex items-center justify-center transition';
+        } else if (someDone) {
+          nav.className = 'h-8 rounded-lg border border-blue-300 bg-blue-100 text-xs font-semibold text-blue-800 flex items-center justify-center transition';
+        }
+      }
+    }
+
+    function countAnswered() {
+      let c1 = Object.keys(userPart1).length;
+      let c2 = part2Questions.filter(q => Object.values(userPart2[q.id]).every(v => v !== null)).length;
+      return c1 + c2;
+    }
+
+    function updateProgress() {
+      document.getElementById('progressCount').textContent = countAnswered();
+    }
+
+    // ====== GRADING ======
+    function scorePart2Question(correctCount) {
+      if (correctCount === 4) return 1.0;
+      if (correctCount === 3) return 0.5;
+      if (correctCount === 2) return 0.25;
+      if (correctCount === 1) return 0.1;
+      return 0;
+    }
+
+    function formatScore(num) {
+      return Number(num.toFixed(2)).toString().replace('.', ',');
+    }
+
+    function gradeExam() {
+      submitted = true;
+      clearInterval(timerInterval);
+
+      let p1Score = 0;
+      let p2Score = 0;
+
+      // Grade Part 1
+      part1Questions.forEach(q => {
+        const chosen = userPart1[q.id];
+        const card = document.getElementById(`p1-q-${q.id}`);
+        const badge = document.getElementById(`p1-badge-${q.id}`);
+        const solBox = document.getElementById(`p1-sol-${q.id}`);
+        const nav = document.getElementById(`nav-p1-${q.id}`);
+
+        let isCorrect = false;
+        let isTypoBonus = false;
+        if (q.correct === null) {
+          isCorrect = true;
+          isTypoBonus = true;
+        } else if (chosen !== undefined && q.correct.includes(chosen)) {
+          isCorrect = true;
+        }
+
+        if (isCorrect) p1Score += 1;
+        card.dataset.fullScore = isCorrect ? '1' : '0';
+
+        badge.classList.remove('hidden');
+        if (isTypoBonus) {
+          badge.textContent = 'Lỗi đề gốc (+1,0 đ)';
+          badge.className = 'shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+          nav.className = 'h-8 rounded-lg bg-amber-400 text-xs font-bold text-slate-900 flex items-center justify-center';
+        } else if (isCorrect) {
+          badge.textContent = 'Đúng (+1,0 đ)';
+          badge.className = 'shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+          nav.className = 'h-8 rounded-lg bg-emerald-500 text-xs font-bold text-white flex items-center justify-center';
+        } else {
+          badge.textContent = chosen === undefined ? 'Chưa làm (0 đ)' : 'Sai (0 đ)';
+          badge.className = 'shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+          nav.className = 'h-8 rounded-lg bg-rose-500 text-xs font-bold text-white flex items-center justify-center';
+        }
+
+        // Highlight options
+        document.querySelectorAll(`.p1-opt[data-qid="${q.id}"]`).forEach(btn => {
+          btn.disabled = true;
+          btn.classList.remove('cursor-pointer', 'hover:border-blue-400', 'hover:bg-blue-50/50', 'border-blue-600', 'bg-blue-50', 'ring-1', 'ring-blue-600');
+          const idx = Number(btn.dataset.idx);
+          const letterEl = btn.querySelector('.opt-letter');
+
+          const isRightOpt = q.correct !== null && q.correct.includes(idx);
+          const isChosenOpt = chosen === idx;
+
+          if (isRightOpt) {
+            btn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-1', 'ring-emerald-500');
+            letterEl.className = 'opt-letter w-6 h-6 shrink-0 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center';
+          } else if (isChosenOpt && !isRightOpt && q.correct !== null) {
+            btn.classList.add('border-rose-500', 'bg-rose-50', 'ring-1', 'ring-rose-500');
+            letterEl.className = 'opt-letter w-6 h-6 shrink-0 rounded-full bg-rose-600 text-white font-bold text-xs flex items-center justify-center';
+          } else {
+            btn.classList.add('border-slate-200', 'opacity-75');
+            letterEl.className = 'opt-letter w-6 h-6 shrink-0 rounded-full bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center';
+          }
+        });
+
+        solBox.classList.remove('hidden');
+      });
+
+      // Grade Part 2
+      part2Questions.forEach(q => {
+        let rightItems = 0;
+        const card = document.getElementById(`p2-q-${q.id}`);
+        const badge = document.getElementById(`p2-badge-${q.id}`);
+        const nav = document.getElementById(`nav-p2-${q.id}`);
+
+        q.items.forEach(item => {
+          const chosen = userPart2[q.id][item.label];
+          const isItemCorrect = chosen === item.ans;
+          if (isItemCorrect) rightItems++;
+
+          // Style buttons
+          document.querySelectorAll(`.p2-btn[data-qid="${q.id}"][data-item="${item.label}"]`).forEach(btn => {
+            btn.disabled = true;
+            btn.classList.remove('cursor-pointer', 'hover:bg-slate-50');
+            const bVal = btn.dataset.val === 'true';
+            if (bVal === item.ans) {
+              btn.className = 'p2-btn px-3.5 py-1.5 rounded-lg border border-emerald-600 bg-emerald-600 text-white text-xs font-bold';
+            } else if (chosen === bVal && chosen !== item.ans) {
+              btn.className = 'p2-btn px-3.5 py-1.5 rounded-lg border border-rose-500 bg-rose-500 text-white text-xs font-bold';
+            } else {
+              btn.className = 'p2-btn px-3.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-400 bg-slate-50';
+            }
+          });
+
+          const solDiv = document.getElementById(`p2-sol-${q.id}-${item.label}`);
+          const statusSpan = solDiv.querySelector('.p2-item-status');
+          solDiv.classList.remove('hidden');
+          if (isItemCorrect) {
+            statusSpan.textContent = `[Bạn chọn đúng: ${item.ans ? 'Đúng' : 'Sai'}]`;
+            statusSpan.className = 'p2-item-status font-bold mr-1.5 text-emerald-700';
+          } else if (chosen === null) {
+            statusSpan.textContent = `[Chưa chọn — Đáp án: ${item.ans ? 'Đúng' : 'Sai'}]`;
+            statusSpan.className = 'p2-item-status font-bold mr-1.5 text-rose-700';
+          } else {
+            statusSpan.textContent = `[Bạn chọn sai — Đáp án: ${item.ans ? 'Đúng' : 'Sai'}]`;
+            statusSpan.className = 'p2-item-status font-bold mr-1.5 text-rose-700';
+          }
+        });
+
+        const pts = scorePart2Question(rightItems);
+        p2Score += pts;
+        card.dataset.fullScore = rightItems === 4 ? '1' : '0';
+
+        badge.classList.remove('hidden');
+        badge.textContent = `Đúng ${rightItems}/4 ý (+${formatScore(pts)} đ)`;
+        if (rightItems === 4) {
+          badge.className = 'shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+          nav.className = 'h-8 rounded-lg bg-emerald-500 text-xs font-bold text-white flex items-center justify-center';
+        } else if (rightItems > 0) {
+          badge.className = 'shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+          nav.className = 'h-8 rounded-lg bg-amber-400 text-xs font-bold text-slate-900 flex items-center justify-center';
+        } else {
+          badge.className = 'shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+          nav.className = 'h-8 rounded-lg bg-rose-500 text-xs font-bold text-white flex items-center justify-center';
+        }
+      });
+
+      const totalScore = p1Score + p2Score;
+      document.getElementById('totalScoreDisplay').textContent = formatScore(totalScore);
+      document.getElementById('part1ScoreDisplay').textContent = formatScore(p1Score);
+      document.getElementById('part2ScoreDisplay').textContent = formatScore(p2Score);
+      document.getElementById('finalTimeDisplay').textContent = document.getElementById('timerDisplay').textContent;
+
+      document.getElementById('resultBanner').classList.remove('hidden');
+      document.getElementById('submitBtn').classList.add('hidden');
+      document.getElementById('bottomSubmitWrap').classList.add('hidden');
+      document.getElementById('resetBtn').classList.remove('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyFilter() {
+      document.querySelectorAll('.question-card').forEach(card => {
+        if (currentFilter === 'all') {
+          card.classList.remove('hidden');
+        } else if (currentFilter === 'correct') {
+          card.classList.toggle('hidden', card.dataset.fullScore !== '1');
+        } else if (currentFilter === 'wrong') {
+          card.classList.toggle('hidden', card.dataset.fullScore === '1');
+        }
+      });
+    }
+
+    function handleSubmitClick() {
+      const answered = countAnswered();
+      const remaining = 38 - answered;
+      if (remaining > 0) {
+        document.getElementById('confirmModalText').textContent =
+          `Bạn đã làm ${answered}/38 câu (còn ${remaining} câu chưa hoàn thành). Bạn có chắc chắn muốn nộp bài ngay không?`;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      } else {
+        gradeExam();
+      }
+    }
+
+    function resetExam() {
+      submitted = false;
+      currentFilter = 'all';
+      Object.keys(userPart1).forEach(k => delete userPart1[k]);
+      part2Questions.forEach(q => { userPart2[q.id] = { a: null, b: null, c: null, d: null }; });
+
+      document.getElementById('resultBanner').classList.add('hidden');
+      document.getElementById('submitBtn').classList.remove('hidden');
+      document.getElementById('bottomSubmitWrap').classList.remove('hidden');
+      document.getElementById('resetBtn').classList.add('hidden');
+
+      secondsElapsed = 0;
+      startTimer();
+      renderQuestions();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      const disp = document.getElementById('timerDisplay');
+      const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      disp.textContent = fmt(secondsElapsed);
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        disp.textContent = fmt(secondsElapsed);
+      }, 1000);
+    }
+
+    // Wire global controls
+    document.getElementById('submitBtn').addEventListener('click', handleSubmitClick);
+    document.getElementById('bottomSubmitBtn').addEventListener('click', handleSubmitClick);
+    document.getElementById('resetBtn').addEventListener('click', resetExam);
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+    });
+    document.getElementById('confirmModalBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+      gradeExam();
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      renderQuestions();
+      startTimer();
+    });
+    window.addEventListener('load', () => {
+      renderMathIn(document.body);
+    });
+  </script>
+</body>
+</html>
